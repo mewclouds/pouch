@@ -19,6 +19,7 @@ Install backs up existing paths under `~/.pouch/backups/`, then creates these li
 | `~/.agents/skills` | `skills/` |
 | `~/.codex/AGENTS.md` | `instructions/AGENTS.md` |
 | `~/.config/opencode/AGENTS.md` | `instructions/AGENTS.md` |
+| `~/.gemini/config/AGENTS.md` | `instructions/AGENTS.md` |
 
 Uninstall removes only these links. It keeps the source files and backups.
 Restore a backup manually if you need the previous files.

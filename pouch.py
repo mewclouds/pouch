@@ -18,6 +18,7 @@ def targets(home):
         home / ".agents/skills": ROOT / "skills",
         home / ".codex/AGENTS.md": ROOT / "instructions/AGENTS.md",
         home / ".config/opencode/AGENTS.md": ROOT / "instructions/AGENTS.md",
+        home / ".gemini/config/AGENTS.md": ROOT / "instructions/AGENTS.md",
     }
 
 

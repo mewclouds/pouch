@@ -31,11 +31,13 @@ class PouchTests(unittest.TestCase):
         skill.mkdir()
         (skill / "SKILL.md").write_text("new skill", encoding="utf-8")
         self.assertEqual((self.home / ".codex/AGENTS.md").read_text(encoding="utf-8"), "new instructions")
+        self.assertEqual((self.home / ".gemini/config/AGENTS.md").read_text(encoding="utf-8"), "new instructions")
         self.assertEqual((self.home / ".agents/skills/new-skill/SKILL.md").read_text(encoding="utf-8"), "new skill")
         (self.source / "instructions/AGENTS.md").unlink()
         self.assertEqual(pouch.status(self.home), 1)
         pouch.uninstall(self.home)
         self.assertFalse((self.home / ".codex/AGENTS.md").is_symlink())
+        self.assertFalse((self.home / ".gemini/config/AGENTS.md").is_symlink())
         self.assertTrue((self.source / "skills/new-skill/SKILL.md").exists())
 
     def test_install_preserves_existing_files_and_provider_settings(self):
@@ -50,6 +52,9 @@ class PouchTests(unittest.TestCase):
         opencode = self.home / ".config/opencode/opencode.jsonc"
         opencode.parent.mkdir(parents=True)
         opencode.write_text("opencode settings", encoding="utf-8")
+        gemini = self.home / ".gemini/config/config.json"
+        gemini.parent.mkdir(parents=True)
+        gemini.write_text("gemini settings", encoding="utf-8")
         rules = self.home / ".codex/rules/default.rules"
         rules.parent.mkdir()
         rules.write_text("old rules", encoding="utf-8")
@@ -64,6 +69,7 @@ class PouchTests(unittest.TestCase):
         pouch.uninstall(self.home)
         self.assertEqual(config.read_text(encoding="utf-8"), "old settings")
         self.assertEqual(opencode.read_text(encoding="utf-8"), "opencode settings")
+        self.assertEqual(gemini.read_text(encoding="utf-8"), "gemini settings")
         self.assertEqual(rules.read_text(encoding="utf-8"), "old rules")
         self.assertTrue((backups[0] / ".codex/AGENTS.md").exists())
 
