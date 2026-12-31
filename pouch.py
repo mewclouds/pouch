@@ -7,7 +7,6 @@ import argparse
 from datetime import datetime
 from pathlib import Path
 import sys
-from tempfile import TemporaryDirectory
 
 
 ROOT = Path(__file__).resolve().parent
@@ -36,22 +35,26 @@ def install(home):
             continue
 
         destination.parent.mkdir(parents=True, exist_ok=True)
-        # Create the link before moving the old path. Windows can deny symlinks.
-        with TemporaryDirectory(prefix=".pouch-", dir=destination.parent) as temporary:
-            link = Path(temporary) / destination.name
-            link.symlink_to(source, target_is_directory=source.is_dir())
-            saved = None
-            if destination.exists() or destination.is_symlink():
-                saved = backup / destination.relative_to(home)
-                saved.parent.mkdir(parents=True, exist_ok=True)
-                destination.rename(saved)
-                print(f"backup: {saved}")
-            try:
-                link.rename(destination)
-            except OSError:
-                if saved is not None:
-                    saved.rename(destination)
-                raise
+        saved = None
+        if destination.exists() or destination.is_symlink():
+            saved = backup / destination.relative_to(home)
+            saved.parent.mkdir(parents=True, exist_ok=True)
+            destination.rename(saved)
+        try:
+            destination.symlink_to(source, target_is_directory=source.is_dir())
+        except OSError:
+            if saved is not None:
+                saved.rename(destination)
+                for folder in (saved.parent, *saved.parent.parents):
+                    if folder == home:
+                        break
+                    try:
+                        folder.rmdir()
+                    except OSError:
+                        break
+            raise
+        if saved is not None:
+            print(f"backup: {saved}")
         print(f"linked: {destination}")
     return 0
 

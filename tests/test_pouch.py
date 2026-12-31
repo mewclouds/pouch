@@ -96,25 +96,9 @@ class PouchTests(unittest.TestCase):
         with patch.object(Path, "symlink_to", side_effect=PermissionError("denied")):
             with self.assertRaises(PermissionError):
                 pouch.install(self.home)
-        self.assertEqual((skills / "keep.txt").read_text(encoding="utf-8"), "keep")
-        self.assertFalse((self.home / ".pouch/backups").exists())
-
-    def test_failed_link_move_restores_existing_directory(self):
-        skills = self.home / ".agents/skills"
-        skills.mkdir(parents=True)
-        (skills / "keep.txt").write_text("keep", encoding="utf-8")
-        rename = Path.rename
-
-        def fail_link_move(path, destination):
-            if path.parent.name.startswith(".pouch-"):
-                raise PermissionError("cannot move link")
-            return rename(path, destination)
-
-        with patch.object(Path, "rename", fail_link_move):
-            with self.assertRaises(PermissionError):
-                pouch.install(self.home)
         self.assertFalse(skills.is_symlink())
         self.assertEqual((skills / "keep.txt").read_text(encoding="utf-8"), "keep")
+        self.assertFalse((self.home / ".pouch/backups").exists())
 
 
 if __name__ == "__main__":
